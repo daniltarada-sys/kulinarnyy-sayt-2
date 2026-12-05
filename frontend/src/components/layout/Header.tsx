@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../ui/Button';
 import { useAuthStore } from '../../store/authStore';
+import { useHideOnScroll } from '../../hooks/useHideOnScroll';
 
 export const Header = () => {
   const location = useLocation();
@@ -12,6 +13,10 @@ export const Header = () => {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState('');
+
+  // Прячем шапку при прокрутке вниз, возвращаем при прокрутке вверх
+  const { hidden, scrolled } = useHideOnScroll();
+  const shouldHide = hidden && !menuOpen;
 
   // Закрываем мобильное меню при переходе между страницами
   useEffect(() => {
@@ -42,7 +47,23 @@ export const Header = () => {
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink-100 bg-white/85 backdrop-blur-xl">
+    <header
+      className={[
+        'sticky top-0 z-50 border-b bg-white/85 backdrop-blur-xl',
+        // Плавный сдвиг вверх/вниз вместо резкого исчезновения
+        'transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+        'will-change-transform',
+        shouldHide ? '-translate-y-full' : 'translate-y-0',
+        scrolled
+          ? 'border-ink-100 shadow-[0_10px_30px_-20px_rgba(26,26,26,0.45)]'
+          : 'border-transparent',
+      ].join(' ')}
+    >
+      {/* Цветная линия-акцент внизу шапки */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-brand-400 via-amber-400 to-emerald-400 opacity-70"
+      />
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:h-20 sm:px-6 lg:px-8">
         <Link
           to="/"

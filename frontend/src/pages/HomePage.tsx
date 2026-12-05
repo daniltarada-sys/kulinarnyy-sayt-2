@@ -6,6 +6,7 @@ import { RecipeModal } from '../components/ui/RecipeModal';
 import { AIChatBox } from '../components/ui/AIChatBox';
 import { Button } from '../components/ui/Button';
 import { recipesCount } from '../utils/format';
+import { categoryTheme } from '../utils/categoryTheme';
 
 const PAGE_SIZE = 12;
 
@@ -93,9 +94,18 @@ export const HomePage = () => {
       {/* Hero */}
       {!isFiltered && (
         <section className="relative overflow-hidden bg-hero-glow">
+          {/* Цветные пятна: убирают монотонность фона */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 top-6 h-72 w-72 animate-float rounded-full bg-brand-200/40 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 animate-float rounded-full bg-emerald-200/40 blur-3xl [animation-delay:-2.5s]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-1/3 top-1/2 h-56 w-56 animate-float rounded-full bg-amber-200/40 blur-3xl [animation-delay:-4s]"
           />
           <div className="mx-auto max-w-7xl px-4 pb-12 pt-14 sm:px-6 sm:pb-16 sm:pt-20 lg:px-8">
             <div className="max-w-2xl animate-fade-up">
@@ -129,6 +139,22 @@ export const HomePage = () => {
                 Пошаговые инструкции, расчёт КБЖУ на 100 грамм и умный помощник, который подскажет,
                 чем заменить ингредиент.
               </p>
+
+              {/* Цветные акценты вместо однотонного текста */}
+              <div className="mt-5 flex flex-wrap gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-100">
+                  <span aria-hidden="true">🥩</span> Белки
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-100">
+                  <span aria-hidden="true">🧈</span> Жиры
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-100">
+                  <span aria-hidden="true">🌾</span> Углеводы
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 ring-1 ring-inset ring-sky-100">
+                  <span aria-hidden="true">🔥</span> Ккал на 100 г
+                </span>
+              </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a href="#recipes">
@@ -175,6 +201,7 @@ export const HomePage = () => {
           <div className="no-scrollbar -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
             {(['Все', ...CATEGORIES] as const).map((item) => {
               const active = category === item;
+              const theme = categoryTheme(item);
               return (
                 <button
                   key={item}
@@ -183,10 +210,20 @@ export const HomePage = () => {
                   aria-pressed={active}
                   className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-all ${
                     active
-                      ? 'bg-ink-900 text-white shadow-soft'
+                      ? item === 'Все'
+                        ? 'bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-lg shadow-brand-500/30'
+                        : theme.chip
                       : 'border border-ink-200 bg-white text-ink-600 hover:border-ink-300 hover:text-ink-900'
                   }`}
                 >
+                  {item !== 'Все' && (
+                    <span
+                      aria-hidden="true"
+                      className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle ${
+                        active ? 'bg-white/80' : theme.dot
+                      }`}
+                    />
+                  )}
                   {item}
                 </button>
               );
