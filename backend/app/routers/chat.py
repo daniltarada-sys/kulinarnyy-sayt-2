@@ -60,7 +60,9 @@ async def suggest(
     if answer:
         return ChatAnswer(answer=answer, source="llm", suggestions=candidates)
 
-    if target and candidates:
+    # Продукт распознан — отвечаем про него даже без готовых замен,
+    # общая заглушка здесь только запутала бы пользователя.
+    if target:
         return ChatAnswer(
             answer=_expert_answer(target, candidates),
             source="expert",

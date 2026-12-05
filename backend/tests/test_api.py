@@ -200,3 +200,17 @@ def test_my_dishes_only_own(client, auth_headers):
 
 def test_admin_email_in_headers(admin_headers):
     assert ADMIN_EMAIL
+
+
+def test_chat_understands_word_forms(client, auth_headers):
+    """Регрессия: «яйца» должно находить продукт «Яйцо», а не выдавать заглушку."""
+    response = client.post(
+        "/api/chat/suggest",
+        json={"query": "Чем заменить яйца в омлете?"},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "expert"
+    assert "яйц" in body["answer"].lower()
+    assert "Пока не могу подобрать замену" not in body["answer"]
